@@ -22,20 +22,26 @@
       padding: 0;
     }
 
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 24px;
       position: relative;
-      overflow-x: hidden;
     }
 
-    /* Frosted background layer so the image stays soft and readable */
     .bg-layer {
       position: fixed;
       inset: -20px;
@@ -49,6 +55,63 @@
       transform: scale(1.03);
       z-index: -1;
       pointer-events: none;
+    }
+
+    .audio-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--accent-retro);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s ease;
+    }
+
+    .audio-btn:hover {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.6);
+      transform: scale(1.06);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.25);
+    }
+
+    .audio-btn:active {
+      transform: scale(0.95);
+    }
+
+    .audio-btn svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .audio-btn.is-playing svg {
+      animation: pulseIcon 1.8s ease-in-out infinite;
+    }
+
+    .audio-btn.is-muted {
+      color: var(--muted);
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(17, 24, 39, 0.78);
+    }
+
+    @keyframes pulseIcon {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
     }
 
     .card {
@@ -75,62 +138,6 @@
         opacity: 1;
         transform: translateY(0) scale(1);
       }
-    }
-
-    .top-bar {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 12px;
-    }
-
-    .audio-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      background: rgba(34, 211, 238, 0.08);
-      color: var(--accent-retro);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      border-radius: 999px;
-      cursor: pointer;
-      transition:
-        background-color 0.25s ease,
-        border-color 0.25s ease,
-        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.25s ease;
-    }
-
-    .audio-btn:hover {
-      background: rgba(34, 211, 238, 0.18);
-      border-color: rgba(34, 211, 238, 0.6);
-      transform: scale(1.06);
-      box-shadow: 0 0 16px rgba(34, 211, 238, 0.22);
-    }
-
-    .audio-btn:active {
-      transform: scale(0.95);
-    }
-
-    .audio-btn svg {
-      width: 18px;
-      height: 18px;
-      transition: transform 0.25s ease, opacity 0.25s ease;
-    }
-
-    .audio-btn.is-playing svg {
-      animation: pulseIcon 1.8s ease-in-out infinite;
-    }
-
-    .audio-btn.is-muted {
-      color: var(--muted);
-      border-color: rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    @keyframes pulseIcon {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.12); }
     }
 
     .avatar {
@@ -182,7 +189,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       width: 100%;
       padding: 12px 18px;
       background-color: var(--accent);
@@ -207,10 +214,28 @@
       transform: translateY(0) scale(0.99);
     }
 
-    footer {
+    .link-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .copyright {
       margin-top: 24px;
       font-size: 0.8rem;
       color: var(--muted);
+    }
+
+    footer {
+      position: fixed;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      text-align: center;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--muted);
+      pointer-events: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -232,37 +257,34 @@
     <source src="audio.mp3" type="audio/mpeg" />
   </audio>
 
-  <main class="card">
-    <div class="top-bar">
-      <button
-        id="musicToggle"
-        class="audio-btn is-muted"
-        type="button"
-        aria-label="Toggle background music"
-        aria-pressed="false"
-        title="Toggle music"
-      >
-        <!-- Lucide VolumeX icon (initial state before playback starts) -->
-        <svg
-          id="volumeIcon"
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
-          <line x1="22" x2="16" y1="9" y2="15" />
-          <line x1="16" x2="22" y1="9" y2="15" />
-        </svg>
-      </button>
-    </div>
+  <button
+    id="musicToggle"
+    class="audio-btn is-muted"
+    type="button"
+    aria-label="Toggle background music"
+    aria-pressed="false"
+    title="Toggle music"
+  >
+    <svg
+      id="volumeIcon"
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+      <line x1="22" x2="16" y1="9" y2="15" />
+      <line x1="16" x2="22" y1="9" y2="15" />
+    </svg>
+  </button>
 
+  <main class="card">
     <img
       src="https://github.com/nthn810/nthn810/blob/main/profile-pictures/11.jpeg?raw=true"
       alt="Nathan Fontana profile picture"
@@ -276,30 +298,34 @@
 You can view what I'm working on here.</p>
 
     <div class="links">
-      <!-- LINK SNIPPET: Copy and paste the <a> tag below to add a new profile link -->
       <a href="https://github.com/nthn810" target="_blank" rel="noopener noreferrer" class="link-btn">
+        <svg viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z" transform="scale(64)" fill="#ffffff"/>
+        </svg>
         GitHub
       </a>
 
-      <!-- LINK SNIPPET -->
       <a href="https://www.youtube.com/@nthn.810" target="_blank" rel="noopener noreferrer" class="link-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid" viewBox="0 0 256 180" aria-hidden="true">
+          <path fill="red" d="M250.346 28.075A32.18 32.18 0 0 0 227.69 5.418C207.824 0 127.87 0 127.87 0S47.912.164 28.046 5.582A32.18 32.18 0 0 0 5.39 28.24c-6.009 35.298-8.34 89.084.165 122.97a32.18 32.18 0 0 0 22.656 22.657c19.866 5.418 99.822 5.418 99.822 5.418s79.955 0 99.82-5.418a32.18 32.18 0 0 0 22.657-22.657c6.338-35.348 8.291-89.1-.164-123.134Z"/>
+          <path fill="#FFF" d="m102.421 128.06 66.328-38.418-66.328-38.418z"/>
+        </svg>
         YouTube
       </a>
-
-      <!-- Paste more link snippets right here -->
     </div>
 
-    <footer>
-      © 2027 Nathan Fontana
-    </footer>
+    <p class="copyright">© 2027 Nathan Fontana</p>
   </main>
+
+  <footer>
+    This page was made with Gemini, an AI assistant by Google. Background music by DJARTMUSIC on Pixabay.
+  </footer>
 
   <script>
     const bgm = document.getElementById("bgm");
     const toggleBtn = document.getElementById("musicToggle");
     const volumeIcon = document.getElementById("volumeIcon");
 
-    // Quiet default volume so 8-bit music stays gentle in the background
     bgm.volume = 0.15;
 
     const VOLUME_2_PATHS = `
@@ -328,14 +354,12 @@ You can view what I'm working on here.</p>
         await bgm.play();
         renderAudioState(true);
       } catch {
-        // Browsers often block autoplay until the user clicks or taps the page
         renderAudioState(false);
       }
     }
 
     window.addEventListener("DOMContentLoaded", tryStartMusic);
 
-    // If autoplay was blocked, start quietly on the visitor's first click or key press
     document.addEventListener(
       "pointerdown",
       () => {
@@ -358,3 +382,4 @@ You can view what I'm working on here.</p>
   </script>
 </body>
 </html>
+
