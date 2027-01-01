@@ -47,7 +47,7 @@
       inset: -20px;
       background-image:
         linear-gradient(rgba(11, 14, 20, 0.42), rgba(11, 14, 20, 0.52)),
-        url("assets/images/about-me-background.jpg");
+        url("assets/images/about-me/background.jpg");
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -57,61 +57,94 @@
       pointer-events: none;
     }
 
-    .audio-btn {
+    .audio-player {
       position: fixed;
-      top: 20px;
-      right: 20px;
+      top: 18px;
+      right: 18px;
       z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 240px;
+      padding: 12px 14px;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .track-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--accent-retro);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 42px;
-      height: 42px;
-      background: rgba(17, 24, 39, 0.85);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: var(--accent-retro);
-      border: 1px solid rgba(34, 211, 238, 0.35);
+      width: 28px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      transition:
-        background-color 0.25s ease,
-        border-color 0.25s ease,
-        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.25s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
     }
 
-    .audio-btn:hover {
+    .ctrl-btn:hover {
       background: rgba(34, 211, 238, 0.18);
-      border-color: rgba(34, 211, 238, 0.6);
+      border-color: rgba(34, 211, 238, 0.55);
       transform: scale(1.06);
-      box-shadow: 0 0 16px rgba(34, 211, 238, 0.25);
     }
 
-    .audio-btn:active {
-      transform: scale(0.95);
+    .ctrl-btn:active {
+      transform: scale(0.94);
     }
 
-    .audio-btn svg {
-      width: 18px;
-      height: 18px;
-      transition: transform 0.25s ease, opacity 0.25s ease;
+    .ctrl-btn svg {
+      width: 14px;
+      height: 14px;
     }
 
-    .audio-btn.is-playing svg {
-      animation: pulseIcon 1.8s ease-in-out infinite;
+    .seek-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .audio-btn.is-muted {
+    .time-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.68rem;
       color: var(--muted);
-      border-color: rgba(255, 255, 255, 0.14);
-      background: rgba(17, 24, 39, 0.78);
+      min-width: 32px;
+      text-align: center;
     }
 
-    @keyframes pulseIcon {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.12); }
+    .seek-bar {
+      flex: 1;
+      height: 4px;
+      accent-color: var(--accent-retro);
+      cursor: pointer;
     }
 
     .card {
@@ -120,7 +153,7 @@
       -webkit-backdrop-filter: blur(14px);
       width: 100%;
       max-width: 420px;
-      padding: 36px 28px;
+      padding: 34px 28px 24px;
       border-radius: 20px;
       border: 1px solid var(--border);
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
@@ -146,7 +179,7 @@
       border-radius: 50%;
       object-fit: cover;
       display: block;
-      margin: 0 auto 16px;
+      margin: 0 auto 14px;
       border: 2px solid rgba(255, 255, 255, 0.18);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
@@ -168,21 +201,21 @@
       color: var(--accent-retro);
       font-size: 0.95rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .bio {
       font-size: 0.95rem;
-      line-height: 1.6;
+      line-height: 1.55;
       color: #d1d5db;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       white-space: pre-line;
     }
 
     .links {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .link-btn {
@@ -220,10 +253,44 @@
       flex-shrink: 0;
     }
 
-    .copyright {
-      margin-top: 24px;
+    .projects-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .projects-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-retro);
+      margin-bottom: 10px;
+    }
+
+    .projects-list {
+      min-height: 24px;
+    }
+
+    .card-footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
       font-size: 0.8rem;
       color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-footer a {
+      color: var(--accent-retro);
+      text-decoration: none;
+    }
+
+    .card-footer a:hover {
+      text-decoration: underline;
     }
 
     footer {
@@ -240,8 +307,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .card,
-      .audio-btn,
-      .audio-btn svg,
+      .ctrl-btn,
       .avatar,
       .link-btn {
         animation: none !important;
@@ -253,40 +319,41 @@
 <body>
   <div class="bg-layer" aria-hidden="true"></div>
 
-  <audio id="bgm" loop preload="auto">
-    <source src="assets/audio/about-me-music.mp3" type="audio/mpeg" />
-  </audio>
+  <audio id="bgm" preload="metadata"></audio>
 
-  <button
-    id="musicToggle"
-    class="audio-btn is-muted"
-    type="button"
-    aria-label="Toggle background music"
-    aria-pressed="false"
-    title="Toggle music"
-  >
-    <svg
-      id="volumeIcon"
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
-      <line x1="22" x2="16" y1="9" y2="15" />
-      <line x1="16" x2="22" y1="9" y2="15" />
-    </svg>
-  </button>
+  <div class="audio-player" aria-label="Background music player">
+    <div class="player-top">
+      <span id="trackName" class="track-name">Track 1</span>
+      <div class="player-controls">
+        <button id="prevBtn" class="ctrl-btn" type="button" aria-label="Previous track" title="Previous track">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="19 20 9 12 19 4 19 20" />
+            <line x1="5" x2="5" y1="19" y2="5" />
+          </svg>
+        </button>
+        <button id="playPauseBtn" class="ctrl-btn" type="button" aria-label="Play music" aria-pressed="false" title="Play / Pause">
+          <svg id="playPauseIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="6 3 20 12 6 21 6 3" />
+          </svg>
+        </button>
+        <button id="nextBtn" class="ctrl-btn" type="button" aria-label="Next track" title="Next track">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 4 15 12 5 20 5 4" />
+            <line x1="19" x2="19" y1="5" y2="19" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="seek-row">
+      <span id="currentTime" class="time-label">0:00</span>
+      <input id="seekBar" class="seek-bar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek audio" />
+      <span id="duration" class="time-label">0:00</span>
+    </div>
+  </div>
 
   <main class="card">
     <img
-      src="https://github.com/nthn810/nthn810/blob/main/profile-pictures/11.jpeg?raw=true"
+      src="assets/images/profile-pictures/gen-5.jpeg"
       alt="Nathan Fontana profile picture"
       class="avatar"
     />
@@ -314,7 +381,15 @@ You can view what I'm working on here.</p>
       </a>
     </div>
 
-    <p class="copyright">© 2027 Nathan Fontana</p>
+    <section class="projects-section" aria-label="Projects">
+      <h2 class="projects-title">Projects</h2>
+      <div class="projects-list"></div>
+    </section>
+
+    <div class="card-footer">
+      <p>Email: <a href="mailto:contact@nathanfontana.com">contact@nathanfontana.com</a></p>
+      <p>© 2027 Nathan Fontana</p>
+    </div>
   </main>
 
   <footer>
@@ -322,61 +397,117 @@ You can view what I'm working on here.</p>
   </footer>
 
   <script>
-    const bgm = document.getElementById("bgm");
-    const toggleBtn = document.getElementById("musicToggle");
-    const volumeIcon = document.getElementById("volumeIcon");
+    const tracks = [
+      { title: "Track 1", src: "assets/audio/about-me/one.mp3" },
+      { title: "Track 2", src: "assets/audio/about-me/two.mp3" },
+      { title: "Track 3", src: "assets/audio/about-me/three.mp3" }
+    ];
 
+    const bgm = document.getElementById("bgm");
+    const trackName = document.getElementById("trackName");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const playPauseIcon = document.getElementById("playPauseIcon");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const seekBar = document.getElementById("seekBar");
+    const currentTimeEl = document.getElementById("currentTime");
+    const durationEl = document.getElementById("duration");
+
+    let currentTrack = 0;
     bgm.volume = 0.15;
 
-    const VOLUME_2_PATHS = `
-      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
-      <path d="M16 9a5 5 0 0 1 0 6" />
-      <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+    const PLAY_ICON = `<polygon points="6 3 20 12 6 21 6 3" />`;
+    const PAUSE_ICON = `
+      <rect x="6" y="4" width="4" height="16" rx="1" />
+      <rect x="14" y="4" width="4" height="16" rx="1" />
     `;
 
-    const VOLUME_X_PATHS = `
-      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
-      <line x1="22" x2="16" y1="9" y2="15" />
-      <line x1="16" x2="22" y1="9" y2="15" />
-    `;
-
-    function renderAudioState(playing) {
-      toggleBtn.classList.toggle("is-playing", playing);
-      toggleBtn.classList.toggle("is-muted", !playing);
-      toggleBtn.setAttribute("aria-pressed", String(playing));
-      toggleBtn.setAttribute("aria-label", playing ? "Mute background music" : "Play background music");
-      toggleBtn.setAttribute("title", playing ? "Mute music" : "Play music");
-      volumeIcon.innerHTML = playing ? VOLUME_2_PATHS : VOLUME_X_PATHS;
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds)) return "0:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, "0")}`;
     }
 
-    async function tryStartMusic() {
+    function setPlayingUI(playing) {
+      playPauseBtn.setAttribute("aria-pressed", String(playing));
+      playPauseBtn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
+      playPauseIcon.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
+    }
+
+    function loadTrack(index) {
+      currentTrack = (index + tracks.length) % tracks.length;
+      bgm.src = tracks[currentTrack].src;
+      trackName.textContent = tracks[currentTrack].title;
+      seekBar.value = 0;
+      currentTimeEl.textContent = "0:00";
+      durationEl.textContent = "0:00";
+    }
+
+    async function tryPlay() {
       try {
         await bgm.play();
-        renderAudioState(true);
+        setPlayingUI(true);
       } catch {
-        renderAudioState(false);
+        setPlayingUI(false);
       }
     }
 
-    window.addEventListener("DOMContentLoaded", tryStartMusic);
+    loadTrack(0);
+
+    window.addEventListener("DOMContentLoaded", tryPlay);
 
     document.addEventListener(
       "pointerdown",
       () => {
         if (bgm.paused) {
-          tryStartMusic();
+          tryPlay();
         }
       },
       { once: true }
     );
 
-    toggleBtn.addEventListener("click", async (event) => {
+    playPauseBtn.addEventListener("click", async (event) => {
       event.stopPropagation();
       if (bgm.paused) {
-        await tryStartMusic();
+        await tryPlay();
       } else {
         bgm.pause();
-        renderAudioState(false);
+        setPlayingUI(false);
+      }
+    });
+
+    prevBtn.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      loadTrack(currentTrack - 1);
+      await tryPlay();
+    });
+
+    nextBtn.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      loadTrack(currentTrack + 1);
+      await tryPlay();
+    });
+
+    bgm.addEventListener("ended", async () => {
+      loadTrack(currentTrack + 1);
+      await tryPlay();
+    });
+
+    bgm.addEventListener("loadedmetadata", () => {
+      durationEl.textContent = formatTime(bgm.duration);
+    });
+
+    bgm.addEventListener("timeupdate", () => {
+      if (bgm.duration) {
+        seekBar.value = (bgm.currentTime / bgm.duration) * 100;
+        currentTimeEl.textContent = formatTime(bgm.currentTime);
+      }
+    });
+
+    seekBar.addEventListener("input", () => {
+      if (bgm.duration) {
+        bgm.currentTime = (seekBar.value / 100) * bgm.duration;
       }
     });
   </script>
