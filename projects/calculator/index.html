@@ -543,7 +543,6 @@
   </footer>
 
   <script>
-    // --- Theme Switcher (System / Light / Dark with Lucide icons) ---
     const THEME_KEY = "nf_calc_theme";
     const THEMES = ["system", "light", "dark"];
     const THEME_ICONS = {
@@ -600,7 +599,6 @@
 
     applyTheme(currentTheme);
 
-    // --- Calculator State & Scientific Mode ---
     const calcEl = document.getElementById("calculator");
     const basicModeBtn = document.getElementById("basicModeBtn");
     const sciModeBtn = document.getElementById("sciModeBtn");
@@ -613,14 +611,12 @@
     let isScientific = false;
     let isDegrees = true;
 
-    // Basic mode state
     let currentOperand = "0";
     let previousOperand = "";
     let operation = null;
     let shouldResetCurrent = false;
     let lastCompletedExpression = "";
 
-    // Scientific expression state
     let sciExpr = "";
     let sciLastDone = false;
 
@@ -645,7 +641,6 @@
       sciDrawerEl.setAttribute("aria-hidden", String(!isScientific));
 
       if (isScientific) {
-        // Seed scientific expression from current basic state
         if (operation && previousOperand !== "") {
           const right = shouldResetCurrent ? "" : currentOperand;
           sciExpr = `${previousOperand}${operation}${right}`;
@@ -656,7 +651,6 @@
         }
         sciLastDone = false;
       } else {
-        // Sync back to basic state
         const previewVal = evaluateScientific(sciExpr);
         if (previewVal !== null && previewVal !== "Error") {
           currentOperand = previewVal;
@@ -682,7 +676,6 @@
       if (isScientific) updateDisplay();
     });
 
-    // Safe recursive-descent evaluator for scientific expressions
     function evaluateScientific(raw) {
       if (!raw || !raw.trim()) return null;
 
@@ -709,18 +702,17 @@
         return NaN;
       };
 
-      // Replace sin(x), cos(x), tan(x) including nested parens
       expr = expr.replace(/\b(sin|cos|tan)\(/g, (_, fn) => `__TRIG_${fn}__(`);
 
-      // Auto-close unclosed parentheses for live preview
+      if (/[+\-*/^(]$/.test(expr)) return null;
+
       const openCount = (expr.match(/\(/g) || []).length;
       const closeCount = (expr.match(/\)/g) || []).length;
-      if (closeCount > openCount) return null;
+      if (closeCount > openCount) return "Error";
       const balanced = expr + ")".repeat(openCount - closeCount);
 
-      // Whitelist check
       const sanitized = balanced.replace(/__TRIG_(sin|cos|tan)__/g, "TRIG_$1");
-      if (/[^0-9+\-*/().eE*_\sTRIG_]/.test(sanitized)) return null;
+      if (/[^0-9+\-*/().eE*_\sTRIG_]/.test(sanitized)) return "Error";
 
       try {
         const fn = new Function(
@@ -734,8 +726,9 @@
           (x) => trigFn("cos", x),
           (x) => trigFn("tan", x)
         );
-        if (typeof val !== "number" || Number.isNaN(val)) return "Error";
-        if (!Number.isFinite(val)) return "Error";
+        if (typeof val !== "number" || Number.isNaN(val) || !Number.isFinite(val)) {
+          return "Error";
+        }
         return formatNumber(val);
       } catch {
         return null;
@@ -785,7 +778,6 @@
         return;
       }
 
-      // Scientific mode display
       if (!sciExpr) {
         expressionEl.textContent = "";
         currentEl.textContent = "0";
@@ -799,10 +791,9 @@
         currentEl.textContent = live !== null ? live : "Error";
         previewEl.textContent = "";
       } else {
-        expressionEl.textContent = sciExpr;
-        const lastNumMatch = sciExpr.match(/([0-9.]+|π|e|\))$/);
-        currentEl.textContent = lastNumMatch ? lastNumMatch[1] : sciExpr;
-        previewEl.textContent = live !== null && live !== "Error" ? `= ${live}` : "";
+        expressionEl.textContent = "";
+        currentEl.textContent = sciExpr;
+        previewEl.textContent = live !== null ? `= ${live}` : "";
       }
     }
 
@@ -933,7 +924,6 @@
         sciExpr = "";
         sciLastDone = false;
       }
-      // Implicit multiplication if appending constant or function right after number or ')'
       if (/([0-9.πe)])$/.test(sciExpr) && /^(sin\(|cos\(|tan\(|log\(|ln\(|√\(|π|e|\()/.test(token)) {
         sciExpr += "×";
       }
