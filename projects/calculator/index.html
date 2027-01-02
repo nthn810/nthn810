@@ -686,23 +686,10 @@
         .replace(/\^/g, "**")
         .replace(/π/g, `(${Math.PI})`)
         .replace(/\be\b/g, `(${Math.E})`)
-        .replace(/√\(/g, "Math.sqrt(")
-        .replace(/log\(/g, "Math.log10(")
-        .replace(/ln\(/g, "Math.log(");
-
-      const toRad = (deg) => (deg * Math.PI) / 180;
-      const trigFn = (fn, x) => {
-        const angle = isDegrees ? toRad(x) : x;
-        if (fn === "sin") return Math.sin(angle);
-        if (fn === "cos") return Math.cos(angle);
-        if (fn === "tan") {
-          if (Math.abs(Math.cos(angle)) < 1e-12) return NaN;
-          return Math.tan(angle);
-        }
-        return NaN;
-      };
-
-      expr = expr.replace(/\b(sin|cos|tan)\(/g, (_, fn) => `__TRIG_${fn}__(`);
+        .replace(/√\(/g, "fnSqrt(")
+        .replace(/log\(/g, "fnLog10(")
+        .replace(/ln\(/g, "fnLn(")
+        .replace(/\b(sin|cos|tan)\(/g, (_, fn) => `fn${fn.charAt(0).toUpperCase() + fn.slice(1)}(`);
 
       if (/[+\-*/^(]$/.test(expr)) return null;
 
@@ -711,27 +698,37 @@
       if (closeCount > openCount) return "Error";
       const balanced = expr + ")".repeat(openCount - closeCount);
 
-      const sanitized = balanced.replace(/__TRIG_(sin|cos|tan)__/g, "TRIG_$1");
-      if (/[^0-9+\-*/().eE*_\sTRIG_]/.test(sanitized)) return "Error";
+      if (/[^0-9+\-*/().eE*_\sA-Za-z]/.test(balanced)) return "Error";
+
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const fnSqrt = (x) => (x < 0 ? NaN : Math.sqrt(x));
+      const fnLog10 = (x) => (x <= 0 ? NaN : Math.log10(x));
+      const fnLn = (x) => (x <= 0 ? NaN : Math.log(x));
+      const fnSin = (x) => Math.sin(isDegrees ? toRad(x) : x);
+      const fnCos = (x) => Math.cos(isDegrees ? toRad(x) : x);
+      const fnTan = (x) => {
+        const angle = isDegrees ? toRad(x) : x;
+        if (Math.abs(Math.cos(angle)) < 1e-12) return NaN;
+        return Math.tan(angle);
+      };
 
       try {
-        const fn = new Function(
-          "TRIG_sin",
-          "TRIG_cos",
-          "TRIG_tan",
-          `"use strict"; return (${balanced.replace(/__TRIG_(sin|cos|tan)__/g, "TRIG_$1")});`
+        const runner = new Function(
+          "fnSqrt",
+          "fnLog10",
+          "fnLn",
+          "fnSin",
+          "fnCos",
+          "fnTan",
+          `"use strict"; return (${balanced});`
         );
-        const val = fn(
-          (x) => trigFn("sin", x),
-          (x) => trigFn("cos", x),
-          (x) => trigFn("tan", x)
-        );
+        const val = runner(fnSqrt, fnLog10, fnLn, fnSin, fnCos, fnTan);
         if (typeof val !== "number" || Number.isNaN(val) || !Number.isFinite(val)) {
           return "Error";
         }
         return formatNumber(val);
       } catch {
-        return null;
+        return "Error";
       }
     }
 
